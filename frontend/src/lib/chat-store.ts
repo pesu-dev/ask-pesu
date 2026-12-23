@@ -242,7 +242,7 @@ export function getNextResponse(): { content: string; sources: Source[] } {
 }
 
 export function createId(): string {
-  return Math.random().toString(36).substring(2, 15);
+  return crypto.randomUUID();
 }
 
 export function createConversation(title: string = "New Chat"): Conversation {
