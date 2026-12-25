@@ -13,7 +13,7 @@ The repository targets Python 3.12: `.python-version`, both Dockerfiles, both Sp
 ruff's `target-version` and every CI job use it.
 
 ```bash
-git clone https://github.com/pesu-dev/ask-pesu.git
+git clone --recurse-submodules https://github.com/pesu-dev/ask-pesu.git
 cd ask-pesu
 uv sync --extra api --extra db
 cp .env.example .env    # then fill it in; see configuration.md
@@ -232,6 +232,48 @@ uv run python scripts/check_duplication.py
 | The ruff version | `.pre-commit-config.yaml`'s `rev` compared with the `ruff==` pin in the `dev` group |
 | The `rag.*` config keys | Every key `app/rag.py` reads must exist in `conf/config.yaml` |
 
+## Coding agents
+
+`AGENTS.md` and `.agents/skills` are links into the
+[pesu-dev/skills](https://github.com/pesu-dev/skills) submodule at `.agents/pesudev-skills`, which holds
+this project's instructions, skills, roles and reference docs under `ask-pesu/`. `.claude/skills` links
+to `.agents/skills`, because Claude Code loads skills from there.
+
+Without the submodule the links point at nothing, and the `check-symlinks` and `sync-agents` hooks
+fail:
+
+```bash
+git submodule update --init
+```
+
+On Windows, turn on Developer Mode and run `git config --global core.symlinks true` before cloning.
+
+**Changing the material** happens in pesu-dev/skills. When a change to `ask-pesu/` is merged there, the
+[Update agent skills](../.github/workflows/update_skills.yaml) workflow opens a pull request here that
+moves the submodule, and merges it once the required checks pass. Nobody approves it again here.
+
+- If a check fails, the pull request stays open. Re-running the check until it passes merges it.
+- To hold one, convert it to a draft. Start the workflow by hand once it is ready again.
+- To undo one, revert the change in pesu-dev/skills.
+- Do not push to its branch, `chore/bump-agent-skills`. The next update replaces what is there.
+
+```bash
+gh workflow run update_skills.yaml --repo pesu-dev/ask-pesu --ref dev    # start it by hand
+```
+
+Dependabot checks on weekdays for an update the workflow missed. A maintainer merges those.
+
+**GitHub Copilot** lists each role as a custom agent, from `.github/agents/`. The files are generated:
+
+```bash
+uv run python scripts/sync_agents.py            # write them
+uv run python scripts/sync_agents.py --check    # what the sync-agents hook runs
+```
+
+To give an issue to Copilot's cloud agent, assign it. It works on a `copilot/` branch of this
+repository, in the environment that `copilot-setup-steps.yml` prepares, without credentials. A
+maintainer may have to approve its workflow runs.
+
 ## Linting and formatting
 
 One ruff configuration in `pyproject.toml` covers both services. `pre-commit` and `ruff` are
@@ -242,7 +284,8 @@ uv run pre-commit install              # run the hooks on every commit
 uv run pre-commit run --all-files      # or run them now
 ```
 
-The hooks run ruff lint and format, whitespace and end-of-file fixers, YAML and TOML checks, and
-a check that relative links in Markdown files resolve. CI runs the same hooks. The `dev` group pins
+The hooks run ruff lint and format, whitespace and end-of-file fixers, YAML and TOML checks, a check
+that relative links in Markdown files resolve, and two for the [agent material](#coding-agents): that
+its links resolve, and that `.github/agents/` matches the roles. CI runs the same hooks. The `dev` group pins
 the same ruff version as `.pre-commit-config.yaml`, so `uv run ruff check .` gives the same result
 as CI.

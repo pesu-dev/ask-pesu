@@ -33,7 +33,7 @@ You need [uv](https://docs.astral.sh/uv/getting-started/installation/) and, for 
 Node.js 24. uv fetches Python 3.12 itself.
 
 ```bash
-git clone https://github.com/pesu-dev/ask-pesu.git
+git clone --recurse-submodules https://github.com/pesu-dev/ask-pesu.git
 cd ask-pesu
 uv sync --extra api --extra db
 cp .env.example .env               # then fill it in
@@ -76,6 +76,9 @@ listener, answering from a local ollama, and Docker.
 Pull requests come from a branch of this repository, not a fork, and target `dev`. Read
 [CONTRIBUTING.md](.github/CONTRIBUTING.md) and the [Code of Conduct](.github/CODE_OF_CONDUCT.md)
 first. Security issues go to the maintainers privately; see [SECURITY.md](.github/SECURITY.md).
+
+Coding agents find their instructions in `AGENTS.md`, from the submodule that
+`--recurse-submodules` checks out. See [Coding agents](docs/development.md#coding-agents).
 
 ## License
 

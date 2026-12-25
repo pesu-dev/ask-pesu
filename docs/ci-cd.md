@@ -5,12 +5,14 @@
 | Workflow | Runs on | What it does |
 |---|---|---|
 | `source.yaml` | Pull requests | Fails a pull request that comes from a fork, from `dev` or from `main`, or that targets anything other than `dev` |
-| `pre-commit.yaml` | Push to `dev`, pull request | Every pre-commit hook on every file: ruff lint and format, file hygiene, and Markdown link checks |
+| `pre-commit.yaml` | Push to `dev`, pull request | Every pre-commit hook on every file: ruff lint and format, file hygiene, Markdown link checks, and that `.github/agents/` matches the [agent material](development.md#coding-agents) |
 | `contract.yaml` | Push to `dev`, pull request | Checks that each shared file is tracked once; recompiles `requirements.txt` and fails if it differs; runs [`scripts/check_duplication.py`](../scripts/check_duplication.py); copies the shared files in as a deploy does and checks each service's split tree has everything a Space needs |
 | `frontend.yaml` | Push to `dev` and pull request that change `services/api/frontend/` | `tsc --noEmit` on both tsconfig projects, then vitest |
 | `docker.yaml` | After `pre-commit.yaml` succeeds on `dev`, or run by hand | Builds both images, starts each container and waits for `/health` |
 | `deploy-dev-api.yaml` | Push to `dev`, or run by hand | Deploys the api to `askpesu-dev` |
 | `deploy-prod.yaml` | Run by hand | Fast-forwards `main` to `dev`, then deploys the api to `askpesu` and the db to `askpesu-db` |
+| `update_skills.yaml` | A change to `ask-pesu/` in pesu-dev/skills; a check succeeding on its pull request; or run by hand | Opens or updates the pull request that moves the agent skills submodule, and merges it once the required checks pass |
+| `copilot-setup-steps.yml` | Used by Copilot's cloud agent. Also when the file changes | Prepares the environment that agent works in |
 
 - `frontend.yaml` is path-filtered, so do not make it a required status check. GitHub would wait
   for it on pull requests that do not run it.
@@ -18,7 +20,7 @@
 - `docker.yaml` starts both containers against `ask-pesu-dev`. The db container runs a real
   listener, which writes.
 
-- The four workflows that run on pull requests have a read-only token, because they run the pull
+- The workflows that run on pull requests have a read-only token, because they run the pull
   request's unreviewed code.
 
 ### Repository secrets
@@ -28,6 +30,7 @@
 | `HF_TOKEN` | Both deploy workflows, to push to the Spaces, so it needs write scope. `docker.yaml`, to start the api |
 | `QDRANT_URL`, `QDRANT_API_KEY` | `docker.yaml`. The key is a read-write key to `ask-pesu-dev`, never to `ask-pesu-prod` |
 | `REDDIT_CLIENT_ID`, `REDDIT_CLIENT_SECRET` | `docker.yaml`, to start the db |
+| `RELEASE_BOT_CLIENT_ID`, `RELEASE_BOT_PRIVATE_KEY` | `update_skills.yaml`, to act as the pesu-dev GitHub App. Organisation secrets |
 
 `deploy-prod.yaml` also reads the `PROD_DEPLOYMENT_ALLOWED_USERS` repository variable, and refuses
 to run for anyone not listed in it.

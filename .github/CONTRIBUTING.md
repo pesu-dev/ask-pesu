@@ -16,7 +16,7 @@ request from it. Forks are not accepted. Pushing needs write access: ask a maint
 team.
 
 ```bash
-git clone https://github.com/pesu-dev/ask-pesu.git
+git clone --recurse-submodules https://github.com/pesu-dev/ask-pesu.git
 cd ask-pesu
 uv sync --extra api --extra db
 cp .env.example .env          # then fill it in
@@ -44,6 +44,20 @@ The required environment variables, and where each value comes from, are in
 [Environment variables](../docs/configuration.md#environment-variables). Write the values **unquoted**. For
 frontend work, set `ENV=test`: it serves canned responses and needs no Qdrant, no `HF_TOKEN` and
 no inference quota.
+
+## Coding agents
+
+The instructions, skills and roles for coding agents come from
+[pesu-dev/skills](https://github.com/pesu-dev/skills), a git submodule at `.agents/pesudev-skills`.
+If you cloned without `--recurse-submodules`, run `git submodule update --init`: the pre-commit hooks
+need it too.
+
+- Do not edit `AGENTS.md`, `.agents/` or `.claude/` here. Open a pull request in pesu-dev/skills.
+- Do not edit `.github/agents/` by hand. `uv run python scripts/sync_agents.py` generates it.
+- You are responsible for what an agent writes for you. Read the diff, and test it, before you open
+  the pull request.
+
+See [Coding agents](../docs/development.md#coding-agents) for how the updates work.
 
 ## Opening a pull request
 
