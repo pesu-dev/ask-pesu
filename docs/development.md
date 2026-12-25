@@ -262,7 +262,10 @@ here.
 gh workflow run update_skills.yaml --repo pesu-dev/ask-pesu --ref dev    # start it by hand
 ```
 
-Dependabot checks on weekdays for an update the workflow missed. A maintainer merges those.
+Dependabot checks on weekdays too, and proposes the newest commit there, even one that only changes
+another project's folder. Its pull requests wait for a maintainer, and such a one can be left alone:
+the next change to `ask-pesu/` brings that commit along. If the workflow missed a change to
+`ask-pesu/`, start it by hand.
 
 **GitHub Copilot** lists each role as a custom agent, from `.github/agents/`. The files are
 generated:

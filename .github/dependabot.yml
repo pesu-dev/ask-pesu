@@ -1,7 +1,8 @@
 version: 2
 updates:
   # Agent instructions and skills live in pesu-dev/skills, mounted at .agents/pesudev-skills. The Update
-  # agent skills workflow opens a pull request as soon as they change; this one covers anything it misses.
+  # agent skills workflow opens a pull request as soon as ask-pesu/ changes there; this covers anything it
+  # misses, and also proposes commits that only change another project's folder.
   - package-ecosystem: gitsubmodule
     directory: /
     schedule:
