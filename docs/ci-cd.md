@@ -14,6 +14,9 @@
 | `update_skills.yaml` | A change to `ask-pesu/` in pesu-dev/skills; a check succeeding on its pull request; or run by hand | Opens or updates the pull request that moves the agent skills submodule, and merges it once the required checks pass |
 | `copilot-setup-steps.yml` | Used by Copilot's cloud agent. Also when the file changes | Prepares the environment that agent works in |
 
+- `dev` has a merge queue. It runs the required checks (`validate-pr-origin`, `pre-commit-checks` and
+  `contract`) again on `dev` with the pull request applied, then squash-merges it.
+
 - `frontend.yaml` is path-filtered, so do not make it a required status check. GitHub would wait
   for it on pull requests that do not run it.
 - `docker.yaml` is the only workflow that builds a Dockerfile. It is also the slowest.

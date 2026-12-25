@@ -18,6 +18,9 @@ on:
   push:
     branches: [ dev ]
   pull_request:
+  # dev has a merge queue, which waits for its required checks on this event
+  merge_group:
+    types: [ checks_requested ]
 
 permissions:
   contents: read
