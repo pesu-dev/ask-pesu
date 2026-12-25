@@ -12,6 +12,9 @@
 | `deploy-dev-api.yaml` | Push to `dev`, or run by hand | Deploys the api to `askpesu-dev` |
 | `deploy-prod.yaml` | Run by hand | Fast-forwards `main` to `dev`, then deploys the api to `askpesu` and the db to `askpesu-db` |
 
+- `dev` has a merge queue. It runs the required checks (`validate-pr-origin`, `pre-commit-checks` and
+  `contract`) again on `dev` with the pull request applied, then squash-merges it.
+
 - `frontend.yaml` is path-filtered, so do not make it a required status check. GitHub would wait
   for it on pull requests that do not run it.
 - `docker.yaml` is the only workflow that builds a Dockerfile. It is also the slowest.
