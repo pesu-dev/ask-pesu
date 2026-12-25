@@ -255,18 +255,19 @@ that moves the submodule, and merges it once the required checks pass. Nobody ap
 here.
 
 - If a check fails, the pull request stays open. Re-running the check until it passes merges it.
-- To hold one, convert it to a draft. Start the workflow by hand once it is ready again.
-- To undo one, revert the change in pesu-dev/skills.
-- Do not push to its branch, `chore/bump-agent-skills`. The next update replaces what is there.
+- To hold one, convert it to a draft. Start the workflow by hand once it is ready again. Closing it
+  does not hold it: the daily check opens it again.
+- To undo one, revert the change in pesu-dev/skills. A revert here lasts a day at most.
+- Do not push to its branch, `chore/bump-agent-skills`. The next update or
+  daily check replaces what is there.
+
+pesu-dev/skills also starts the workflow once a day, in case a run was missed or failed. It opens,
+updates or merges the pull request, whichever is due, and does nothing if none is. A change to
+another project's folder there opens nothing here.
 
 ```bash
 gh workflow run update_skills.yaml --repo pesu-dev/ask-pesu --ref dev    # start it by hand
 ```
-
-Dependabot checks on weekdays too, and proposes the newest commit there. Its pull requests wait for
-a maintainer. One that only changes another project's folder can be left alone: the next update
-brings that commit along. If the workflow missed a change to `common/` or `ask-pesu/`, start it by
-hand.
 
 **GitHub Copilot** lists each role as a custom agent, from `.github/agents/`. The files are
 generated:

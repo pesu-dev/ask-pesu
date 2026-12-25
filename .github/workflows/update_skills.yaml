@@ -9,9 +9,10 @@
 #      (.github/scripts/check_skills_merge.py).
 #
 # If CI fails, the pull request stays open, and re-running CI until it passes merges it. To hold one, convert it to a
-# draft. Nobody else should push to its branch: such a pull request is not merged, and the next update replaces it.
-# Started by hand on dev, this does whichever step is due. Dependabot (.github/dependabot.yml) checks on weekdays, and
-# proposes the newest commit there, whatever it changed; its pull requests wait for a maintainer.
+# draft. Nobody else should push to its branch: such a pull request is not merged, and the next update or daily check replaces it.
+#
+# pesu-dev/skills also starts this once a day, in case a run was missed or failed. That run, like one started by hand on
+# dev, does whichever step is due. So closing the pull request does not hold it: the next one opens it again.
 name: Update agent skills
 
 on:
@@ -74,7 +75,7 @@ jobs:
           OLD_SHA=$(git rev-parse "HEAD:${SUBMODULE}")
           git -C "$SUBMODULE" fetch --quiet origin main
           NEW_SHA=$(git -C "$SUBMODULE" log -1 --first-parent --format=%H FETCH_HEAD -- common "$PROJECT")
-          # dev can be on a newer commit, if Dependabot's pull request was merged. Never move it back.
+          # dev can be on a newer commit, if somebody moved the submodule by hand. Never move it back.
           if git -C "$SUBMODULE" merge-base --is-ancestor "$NEW_SHA" "$OLD_SHA"; then
             echo "::notice::dev already has the last change to common/ or ${PROJECT}/ in pesu-dev/skills, ${NEW_SHA}; nothing to do."
             echo "changed=false" >> "$GITHUB_OUTPUT"
