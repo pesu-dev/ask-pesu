@@ -10,8 +10,8 @@ By taking part you agree to the [Code of Conduct](CODE_OF_CONDUCT.md).
 
 ## Setting up
 
-Contributors work in this repository itself: push your work to a branch of your own and open the pull
-request from it. Forks are not accepted. Pushing needs write access: ask a maintainer in the
+Contributors work in this repository itself: push your work to a branch of your own and open the
+pull request from it. Forks are not accepted. Pushing needs write access: ask a maintainer in the
 `#pesu-dev` channel on the [PESU Discord](https://discord.gg/eZ3uFs2) to add you to the developer
 team.
 

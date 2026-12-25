@@ -2,9 +2,9 @@
 """Decide whether the agent skills update's pull request may merge without a person.
 
 Used by .github/workflows/update_skills.yaml, which merges it as a GitHub App that dev's rules let through. That skips
-the approval and the required checks alike, so what still has to hold is checked here first: the pull
-request is the app's own, nobody has held it, it is only the commit the workflow compared with the change it expects,
-and that commit passed every check dev requires. The approval was given in pesu-dev/skills, where the change was made.
+the approval and the required checks alike, so what still has to hold is checked here first: the pull request is the
+app's own, nobody has held it, it is only the commit the workflow compared with the change it expects, and that commit
+passed every check dev requires. The approval was given in pesu-dev/skills, where the change was made.
 
 Reads what the GitHub API answered from files the workflow saved, prints the decision, and writes ``merge=true`` or
 ``merge=false`` to ``$GITHUB_OUTPUT``. Anything missing or unexpected means no merge.

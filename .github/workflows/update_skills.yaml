@@ -1,8 +1,8 @@
 # Moves the agent skills submodule, .agents/pesudev-skills, to pesu-dev/skills' latest commit, through a pull request
 # that merges itself once CI passes. The change was reviewed in pesu-dev/skills, and no image is built from it.
 #
-#   1. pesu-dev/skills starts this when a merge to its main changes ask-pesu/. It opens the pull request, or updates the one
-#      already open: there is one at a time, on one branch.
+#   1. pesu-dev/skills starts this when a merge to its main changes ask-pesu/. It opens the pull request, or updates
+#      the one already open: there is one at a time, on one branch.
 #   2. Each time a workflow below succeeds on the pull request, this runs again. It merges it once every check dev
 #      requires has passed, if it is still exactly the change this workflow would make
 #      (.github/scripts/check_skills_merge.py).

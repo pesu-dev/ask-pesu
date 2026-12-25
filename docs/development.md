@@ -21,9 +21,9 @@ cp .env.example .env    # then fill it in; see configuration.md
 
 ### A clone of a fork
 
-Pull requests come from branches of `pesu-dev/ask-pesu`, not from forks. If `origin` in your clone is
-a fork, make this repository `origin` and keep the fork under another name until you no longer need
-its branches:
+Pull requests come from branches of `pesu-dev/ask-pesu`, not from forks. If `origin` in your clone
+is a fork, make this repository `origin` and keep the fork under another name until you no longer
+need its branches:
 
 ```bash
 git remote rename origin fork
@@ -235,9 +235,9 @@ uv run python scripts/check_duplication.py
 ## Coding agents
 
 `AGENTS.md` and `.agents/skills` are links into the
-[pesu-dev/skills](https://github.com/pesu-dev/skills) submodule at `.agents/pesudev-skills`, which holds
-this project's instructions, skills, roles and reference docs under `ask-pesu/`. `.claude/skills` links
-to `.agents/skills`, because Claude Code loads skills from there.
+[pesu-dev/skills](https://github.com/pesu-dev/skills) submodule at `.agents/pesudev-skills`, which
+holds this project's instructions, skills, roles and reference docs under `ask-pesu/`.
+`.claude/skills` links to `.agents/skills`, because Claude Code loads skills from there.
 
 Without the submodule the links point at nothing, and the `check-symlinks` and `sync-agents` hooks
 fail:
@@ -248,9 +248,10 @@ git submodule update --init
 
 On Windows, turn on Developer Mode and run `git config --global core.symlinks true` before cloning.
 
-**Changing the material** happens in pesu-dev/skills. When a change to `ask-pesu/` is merged there, the
-[Update agent skills](../.github/workflows/update_skills.yaml) workflow opens a pull request here that
-moves the submodule, and merges it once the required checks pass. Nobody approves it again here.
+**Changing the material** happens in pesu-dev/skills. When a change to `ask-pesu/` is merged there,
+the [Update agent skills](../.github/workflows/update_skills.yaml) workflow opens a pull request
+here that moves the submodule, and merges it once the required checks pass. Nobody approves it again
+here.
 
 - If a check fails, the pull request stays open. Re-running the check until it passes merges it.
 - To hold one, convert it to a draft. Start the workflow by hand once it is ready again.
@@ -263,7 +264,8 @@ gh workflow run update_skills.yaml --repo pesu-dev/ask-pesu --ref dev    # start
 
 Dependabot checks on weekdays for an update the workflow missed. A maintainer merges those.
 
-**GitHub Copilot** lists each role as a custom agent, from `.github/agents/`. The files are generated:
+**GitHub Copilot** lists each role as a custom agent, from `.github/agents/`. The files are
+generated:
 
 ```bash
 uv run python scripts/sync_agents.py            # write them
@@ -285,7 +287,7 @@ uv run pre-commit run --all-files      # or run them now
 ```
 
 The hooks run ruff lint and format, whitespace and end-of-file fixers, YAML and TOML checks, a check
-that relative links in Markdown files resolve, and two for the [agent material](#coding-agents): that
-its links resolve, and that `.github/agents/` matches the roles. CI runs the same hooks. The `dev` group pins
-the same ruff version as `.pre-commit-config.yaml`, so `uv run ruff check .` gives the same result
-as CI.
+that relative links in Markdown files resolve, and two for the [agent material](#coding-agents):
+that its links resolve, and that `.github/agents/` matches the roles. CI runs the same hooks. The
+`dev` group pins the same ruff version as `.pre-commit-config.yaml`, so `uv run ruff check .` gives
+the same result as CI.
