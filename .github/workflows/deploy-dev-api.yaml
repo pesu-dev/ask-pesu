@@ -16,7 +16,7 @@ name: Deploy API to Dev
 #
 # The trigger is `on: push` rather than a `workflow_run` chain off the CI
 # workflows, because a chained trigger only fires for runs whose head branch is
-# `dev`, and pull request CI runs on the fork's branch instead.
+# `dev`, and pull request CI runs on the pull request's own branch instead.
 on:
   push:
     branches: [ dev ]

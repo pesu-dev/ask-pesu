@@ -13,10 +13,23 @@ The repository targets Python 3.12: `.python-version`, both Dockerfiles, both Sp
 ruff's `target-version` and every CI job use it.
 
 ```bash
-git clone https://github.com/<your-fork>/ask-pesu.git
+git clone https://github.com/pesu-dev/ask-pesu.git
 cd ask-pesu
 uv sync --extra api --extra db
 cp .env.example .env    # then fill it in; see configuration.md
+```
+
+### A clone of a fork
+
+Pull requests come from branches of `pesu-dev/ask-pesu`, not from forks. If `origin` in your clone is
+a fork, make this repository `origin` and keep the fork under another name until you no longer need
+its branches:
+
+```bash
+git remote rename origin fork
+git remote rename upstream origin    # no upstream? git remote add origin https://github.com/pesu-dev/ask-pesu.git
+git fetch origin
+git branch -u origin/dev dev
 ```
 
 ## Dependencies

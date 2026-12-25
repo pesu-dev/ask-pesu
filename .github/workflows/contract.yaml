@@ -14,7 +14,13 @@ name: Contract Checks
 # Space will look for it; and the pairs of files that must agree but cannot share
 # code, because they live in different services, different languages, or in
 # frontmatter the platform reads before any code runs.
-on: [ push, pull_request ]
+on:
+  push:
+    branches: [ dev ]
+  pull_request:
+
+permissions:
+  contents: read
 
 jobs:
   contract:

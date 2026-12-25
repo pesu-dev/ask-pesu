@@ -1,6 +1,12 @@
 name: Pre-Commit Checks
 
-on: [ push, pull_request ]
+on:
+  push:
+    branches: [ dev ]
+  pull_request:
+
+permissions:
+  contents: read
 
 jobs:
   pre-commit-checks:

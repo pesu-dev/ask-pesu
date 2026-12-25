@@ -11,9 +11,13 @@ name: Frontend Checks
 # not make it a required status check: GitHub would wait on those PRs forever.
 on:
   push:
+    branches: [ dev ]
     paths: [ "services/api/frontend/**", ".github/workflows/frontend.yaml" ]
   pull_request:
     paths: [ "services/api/frontend/**", ".github/workflows/frontend.yaml" ]
+
+permissions:
+  contents: read
 
 jobs:
   frontend:

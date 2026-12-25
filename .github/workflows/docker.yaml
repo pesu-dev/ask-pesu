@@ -10,7 +10,8 @@ name: Docker Container Build
 on:
   # Chained off the Pre-Commit workflow rather than triggered directly. Note the
   # guard below requires head_branch == 'dev', and a pull request's CI runs on
-  # the fork's branch, so in practice this path fires for pushes to dev only.
+  # the pull request's own branch, so in practice this path fires for pushes to
+  # dev only.
   workflow_run:
     workflows: [ "Pre-Commit Checks" ]
     types:

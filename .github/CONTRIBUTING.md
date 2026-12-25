@@ -10,8 +10,13 @@ By taking part you agree to the [Code of Conduct](CODE_OF_CONDUCT.md).
 
 ## Setting up
 
+Contributors work in this repository itself: push your work to a branch of your own and open the pull
+request from it. Forks are not accepted. Pushing needs write access: ask a maintainer in the
+`#pesu-dev` channel on the [PESU Discord](https://discord.gg/eZ3uFs2) to add you to the developer
+team.
+
 ```bash
-git clone https://github.com/<your-fork>/ask-pesu.git
+git clone https://github.com/pesu-dev/ask-pesu.git
 cd ask-pesu
 uv sync --extra api --extra db
 cp .env.example .env          # then fill it in
@@ -32,6 +37,9 @@ uv run pre-commit run --all-files
 You need [uv](https://docs.astral.sh/uv/getting-started/installation/) and, for frontend work,
 Node.js 24. uv fetches Python itself.
 
+If your clone is of a fork, point it at this repository; see
+[A clone of a fork](../docs/development.md#a-clone-of-a-fork).
+
 The required environment variables, and where each value comes from, are in
 [Environment variables](../docs/configuration.md#environment-variables). Write the values **unquoted**. For
 frontend work, set `ENV=test`: it serves canned responses and needs no Qdrant, no `HF_TOKEN` and
@@ -39,9 +47,16 @@ no inference quota.
 
 ## Opening a pull request
 
-- **From a fork, on a branch that is not `main`, targeting `dev`.** `source.yaml` checks all
-  three and fails the PR otherwise, including one opened from your fork's own `main`. This repo's
-  `main` is advanced only by the production workflow.
+- **From a branch of this repository that is not `dev` or `main`, targeting `dev`.** `source.yaml`
+  checks all three and fails the PR otherwise. `main` is advanced only by the production workflow.
+- **Branch from the latest `dev`, with a name nobody else is using**, such as
+  `fix/title-prompt-spaces`. Everyone pushes to the same repository, so push only to your own
+  branches:
+  ```bash
+  git fetch origin
+  git switch -c <your-branch> origin/dev
+  git push -u origin <your-branch>
+  ```
 - **Run `uv run pre-commit run --all-files` first.** It runs the same hooks CI does.
 - **For frontend changes, run `npm run typecheck` and `npm test`** in `services/api/frontend/`.
   `vite build` strips types without checking them, so these are the only things that catch a type
