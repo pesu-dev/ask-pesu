@@ -1,5 +1,5 @@
 <!--
-Target `dev`, from a branch of your fork that is not `main`. `source.yaml` fails the PR otherwise.
+Target `dev`, from a branch of this repository, not a fork. `source.yaml` fails the PR otherwise.
 
 Delete this comment.
 -->

@@ -73,7 +73,7 @@ listener, answering from a local ollama, and Docker.
 
 ## Contributing
 
-Pull requests come from a fork, from a branch other than `main`, and target `dev`. Read
+Pull requests come from a branch of this repository, not a fork, and target `dev`. Read
 [CONTRIBUTING.md](.github/CONTRIBUTING.md) and the [Code of Conduct](.github/CODE_OF_CONDUCT.md)
 first. Security issues go to the maintainers privately; see [SECURITY.md](.github/SECURITY.md).
 

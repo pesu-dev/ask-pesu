@@ -3,6 +3,12 @@ name: Enforce PR Origin Policy
 on:
   pull_request:
     types: [ opened, reopened, synchronize ]
+  # dev has a merge queue, which waits for its required checks on this event
+  merge_group:
+    types: [ checks_requested ]
+
+permissions:
+  contents: read
 
 jobs:
   validate-pr-origin:
@@ -26,15 +32,21 @@ jobs:
 
       - name: Validate PR origin and target branch
         run: |
-          # PRs must come from a fork
-          if [ "$SOURCE_REPO" = "$TARGET_REPO" ]; then
-            echo "❌ PR must come from a fork."
+          # The pull request passed this check before it could enter the merge queue
+          if [ "$GITHUB_EVENT_NAME" = "merge_group" ]; then
+            echo "Merge queue run: the pull request was checked before it was queued."
+            exit 0
+          fi
+
+          # PRs must come from a branch of this repository
+          if [ "$SOURCE_REPO" != "$TARGET_REPO" ]; then
+            echo "❌ PR comes from the fork $SOURCE_REPO. Forks are not accepted: push your branch to $TARGET_REPO and open the PR from there. Pushing needs write access; .github/CONTRIBUTING.md says how to get it."
             exit 1
           fi
 
-          # PRs cannot come from the 'main' branch of a fork
-          if [ "$SOURCE_BRANCH" = "main" ]; then
-            echo "❌ PR cannot come from the 'main' branch of a fork."
+          # PRs cannot come from the 'dev' or 'main' branch
+          if [ "$SOURCE_BRANCH" = "dev" ] || [ "$SOURCE_BRANCH" = "main" ]; then
+            echo "❌ PR cannot come from the '$SOURCE_BRANCH' branch. Create a branch for your change."
             exit 1
           fi
 
