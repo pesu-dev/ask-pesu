@@ -21,9 +21,9 @@ cp .env.example .env    # then fill it in; see configuration.md
 
 ### A clone of a fork
 
-Pull requests come from branches of `pesu-dev/ask-pesu`, not from forks. If `origin` in your clone is
-a fork, make this repository `origin` and keep the fork under another name until you no longer need
-its branches:
+Pull requests come from branches of `pesu-dev/ask-pesu`, not from forks. If `origin` in your clone
+is a fork, make this repository `origin` and keep the fork under another name until you no longer
+need its branches:
 
 ```bash
 git remote rename origin fork

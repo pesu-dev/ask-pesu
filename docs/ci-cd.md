@@ -4,23 +4,21 @@
 
 | Workflow | Runs on | What it does |
 |---|---|---|
-| `source.yaml` | Pull requests | Fails a pull request that comes from a fork, from `dev` or from `main`, or that targets anything other than `dev` |
-| `pre-commit.yaml` | Push to `dev`, pull request | Every pre-commit hook on every file: ruff lint and format, file hygiene, and Markdown link checks |
-| `contract.yaml` | Push to `dev`, pull request | Checks that each shared file is tracked once; recompiles `requirements.txt` and fails if it differs; runs [`scripts/check_duplication.py`](../scripts/check_duplication.py); copies the shared files in as a deploy does and checks each service's split tree has everything a Space needs |
+| `source.yaml` | Pull request, merge queue | Fails a pull request that comes from a fork, from `dev` or from `main`, or that targets anything other than `dev` |
+| `pre-commit.yaml` | Push to `dev`, pull request, merge queue | Every pre-commit hook on every file: ruff lint and format, file hygiene, and Markdown link checks |
+| `contract.yaml` | Push to `dev`, pull request, merge queue | Checks that each shared file is tracked once; recompiles `requirements.txt` and fails if it differs; runs [`scripts/check_duplication.py`](../scripts/check_duplication.py); copies the shared files in as a deploy does and checks each service's split tree has everything a Space needs |
 | `frontend.yaml` | Push to `dev` and pull request that change `services/api/frontend/` | `tsc --noEmit` on both tsconfig projects, then vitest |
 | `docker.yaml` | After `pre-commit.yaml` succeeds on `dev`, or run by hand | Builds both images, starts each container and waits for `/health` |
 | `deploy-dev-api.yaml` | Push to `dev`, or run by hand | Deploys the api to `askpesu-dev` |
 | `deploy-prod.yaml` | Run by hand | Fast-forwards `main` to `dev`, then deploys the api to `askpesu` and the db to `askpesu-db` |
 
-- `dev` has a merge queue. It runs the required checks (`validate-pr-origin`, `pre-commit-checks` and
-  `contract`) again on `dev` with the pull request applied, then squash-merges it.
-
+- `dev` has a merge queue. It runs the required checks (`validate-pr-origin`, `pre-commit-checks`
+  and `contract`) again on `dev` with the pull request applied, then squash-merges it.
 - `frontend.yaml` is path-filtered, so do not make it a required status check. GitHub would wait
   for it on pull requests that do not run it.
 - `docker.yaml` is the only workflow that builds a Dockerfile. It is also the slowest.
 - `docker.yaml` starts both containers against `ask-pesu-dev`. The db container runs a real
   listener, which writes.
-
 - The four workflows that run on pull requests have a read-only token, because they run the pull
   request's unreviewed code.
 
