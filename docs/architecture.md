@@ -65,6 +65,10 @@ only that service's directory. The repository root never reaches a Space. As a r
 
 ```
 .
+├── AGENTS.md                 # instructions for coding agents, a link into the submodule
+├── .agents/
+│   ├── pesudev-skills/       # submodule: pesu-dev/skills
+│   └── skills                # link to this project's skills in it; .claude/skills links here
 ├── conf/collection.yaml      # the Qdrant collection contract, shared by both services
 ├── .env.example              # every environment variable, for both services
 ├── pyproject.toml            # dependencies for both services, and the ruff configuration
@@ -77,9 +81,13 @@ only that service's directory. The repository root never reaches a Space. As a r
 ├── notebooks/
 │   └── backfill.ipynb        # runs the backfill on a local or hosted GPU kernel
 ├── scripts/
-│   └── check_duplication.py  # checks that files which cannot share code still agree
+│   ├── check_duplication.py  # checks that files which cannot share code still agree
+│   ├── check_links.py        # checks links in Markdown files
+│   └── sync_agents.py        # generates .github/agents/ from the roles in the submodule
 ├── .github/
 │   ├── actions/deploy-space/ # the deploy implementation, used by both deploy workflows
+│   ├── agents/               # Copilot custom agents, generated
+│   ├── scripts/              # used by update_skills.yaml
 │   └── workflows/            # CI and deploys
 └── services/
     ├── api/

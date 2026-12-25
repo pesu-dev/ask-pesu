@@ -19,6 +19,10 @@ repos:
       - id: check-yaml
       - id: check-toml
       - id: debug-statements
+      # AGENTS.md, .agents/skills and .claude/skills link into the pesu-dev/skills submodule. If this
+      # fails, run `git submodule update --init`.
+      - id: check-symlinks
+      - id: destroyed-symlinks
 
   - repo: local
     hooks:
@@ -27,6 +31,14 @@ repos:
       - id: check-links
         name: check markdown links
         entry: python scripts/check_links.py
+        language: python
+        pass_filenames: false
+        always_run: true
+
+      # .github/agents/ is generated from the roles in the pesu-dev/skills submodule.
+      - id: sync-agents
+        name: check Copilot custom agents match the roles
+        entry: python scripts/sync_agents.py --check
         language: python
         pass_filenames: false
         always_run: true

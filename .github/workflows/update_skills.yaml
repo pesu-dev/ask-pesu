@@ -1,0 +1,189 @@
+# Moves the agent skills submodule, .agents/pesudev-skills, to the last commit in pesu-dev/skills that changed common/
+# or ask-pesu/, through a pull request that merges itself once CI passes. The change was reviewed in pesu-dev/skills,
+# and none of it reaches a Space.
+#
+#   1. pesu-dev/skills starts this when a merge to its main changes common/ or ask-pesu/. It opens the pull request, or
+#      updates the one already open: there is one at a time, on one branch.
+#   2. Each time a workflow below succeeds on the pull request, this runs again. It merges it once every check dev
+#      requires has passed, if it is still exactly the change this workflow would make
+#      (.github/scripts/check_skills_merge.py).
+#
+# If CI fails, the pull request stays open, and re-running CI until it passes merges it. To hold one, convert it to a
+# draft. Nobody else should push to its branch: such a pull request is not merged, and the next update replaces it.
+# Started by hand on dev, this does whichever step is due. Dependabot (.github/dependabot.yml) checks on weekdays, and
+# proposes the newest commit there, whatever it changed; its pull requests wait for a maintainer.
+name: Update agent skills
+
+on:
+  repository_dispatch:
+    types:
+      - skills-updated
+  workflow_run:
+    workflows:
+      - Pre-Commit Checks
+      - Contract Checks
+      - Enforce PR Origin Policy
+    types:
+      - completed
+    branches:
+      - chore/bump-agent-skills
+  workflow_dispatch:
+
+permissions:
+  checks: read
+  contents: read
+  pull-requests: read
+
+# One run at a time, and every waiting run is kept: by default a run that CI started could replace a waiting update
+concurrency:
+  group: update_skills
+  cancel-in-progress: false
+  queue: max
+
+env:
+  SUBMODULE: .agents/pesudev-skills
+  PROJECT: ask-pesu
+  BRANCH: chore/bump-agent-skills
+
+jobs:
+  update:
+    name: Open or merge the pull request
+    runs-on: ubuntu-latest
+    if: >-
+      github.ref_name == 'dev' &&
+      (github.event_name != 'workflow_run' ||
+       (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'pull_request'))
+    steps:
+      - name: Checkout dev with submodules
+        uses: actions/checkout@v7
+        with:
+          ref: dev
+          # The submodule's whole history too, to find the last commit that changed common/ or ask-pesu/
+          fetch-depth: 0
+          submodules: true
+          persist-credentials: false
+
+      # The commit is read from pesu-dev/skills itself, never from the event that started the run. It is the last one
+      # that changed common/ or ask-pesu/, not the newest: a change to another project's folder starts nothing here, so
+      # if it moved the target while CI ran, the pull request would never match and never merge. The Copilot agents are
+      # generated from the skills' roles, so they change in the same pull request.
+      - name: Move the submodule to the last change
+        id: update
+        run: |
+          set -euo pipefail
+          OLD_SHA=$(git rev-parse "HEAD:${SUBMODULE}")
+          git -C "$SUBMODULE" fetch --quiet origin main
+          NEW_SHA=$(git -C "$SUBMODULE" log -1 --first-parent --format=%H FETCH_HEAD -- common "$PROJECT")
+          # dev can be on a newer commit, if Dependabot's pull request was merged. Never move it back.
+          if git -C "$SUBMODULE" merge-base --is-ancestor "$NEW_SHA" "$OLD_SHA"; then
+            echo "::notice::dev already has the last change to common/ or ${PROJECT}/ in pesu-dev/skills, ${NEW_SHA}; nothing to do."
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          git -C "$SUBMODULE" checkout --quiet --detach "$NEW_SHA"
+          python3 scripts/sync_agents.py
+          git add "$SUBMODULE" .github/agents
+          echo "Moving pesu-dev/skills from ${OLD_SHA} to ${NEW_SHA}:"
+          git diff --cached --name-status
+          {
+            echo "changed=true"
+            echo "old_sha=${OLD_SHA}"
+            echo "new_sha=${NEW_SHA}"
+          } >> "$GITHUB_OUTPUT"
+
+      # The whole change is compared, not only the submodule's new commit: if dev's has moved since, the pull request
+      # conflicts and has to be rebuilt, and so does one that somebody else pushed to.
+      - name: Compare it with the open pull request
+        id: current
+        if: steps.update.outputs.changed == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          REPO="repos/${GITHUB_REPOSITORY}"
+          NUMBER=$(gh api "${REPO}/pulls?state=open&base=dev&head=${GITHUB_REPOSITORY_OWNER}:${BRANCH}" --jq '.[0].number // empty')
+          echo "number=${NUMBER}" >> "$GITHUB_OUTPUT"
+          if [ -z "$NUMBER" ] || ! git fetch --quiet origin "$BRANCH" ||
+            [ "$(git diff FETCH_HEAD^ FETCH_HEAD)" != "$(git diff --cached)" ]; then
+            echo "same=false" >> "$GITHUB_OUTPUT"
+            if [ "$GITHUB_EVENT_NAME" = "workflow_run" ]; then
+              echo "::notice::CI passed, but no open pull request is exactly the latest update, so nothing is merged."
+            fi
+            exit 0
+          fi
+          HEAD_SHA=$(git rev-parse FETCH_HEAD)
+          {
+            echo "same=true"
+            echo "head_sha=${HEAD_SHA}"
+          } >> "$GITHUB_OUTPUT"
+          gh api "${REPO}/pulls/${NUMBER}" > "${RUNNER_TEMP}/pull.json"
+          gh api "${REPO}/rules/branches/dev" > "${RUNNER_TEMP}/rules.json"
+          gh api "${REPO}/commits/${HEAD_SHA}/check-runs?per_page=100" > "${RUNNER_TEMP}/check_runs.json"
+          python3 .github/scripts/check_skills_merge.py \
+            --pull "${RUNNER_TEMP}/pull.json" \
+            --rules "${RUNNER_TEMP}/rules.json" \
+            --check-runs "${RUNNER_TEMP}/check_runs.json" \
+            --head "$HEAD_SHA"
+
+      # The app rather than GITHUB_TOKEN, which may not open pull requests here and whose pull requests wait for
+      # someone to approve their CI. The app can do more than this job needs, so the token is limited to it. A run
+      # that CI started never pushes: if the comparison above were ever wrong, each push would start the next one.
+      - name: Generate release bot token
+        id: app-token
+        if: >-
+          steps.current.outputs.merge == 'true' ||
+          (steps.current.outputs.same == 'false' && github.event_name != 'workflow_run')
+        uses: actions/create-github-app-token@v3
+        with:
+          client-id: ${{ secrets.RELEASE_BOT_CLIENT_ID }}
+          private-key: ${{ secrets.RELEASE_BOT_PRIVATE_KEY }}
+          permission-contents: write
+          permission-pull-requests: write
+
+      - name: Open or update the pull request
+        if: steps.current.outputs.same == 'false' && github.event_name != 'workflow_run'
+        env:
+          GH_TOKEN: ${{ steps.app-token.outputs.token }}
+          APP_SLUG: ${{ steps.app-token.outputs.app-slug }}
+          NUMBER: ${{ steps.current.outputs.number }}
+          OLD_SHA: ${{ steps.update.outputs.old_sha }}
+          NEW_SHA: ${{ steps.update.outputs.new_sha }}
+        run: |
+          set -euo pipefail
+          gh auth setup-git
+          PULLS="repos/${GITHUB_REPOSITORY}/pulls"
+          TITLE="chore: update the agent skills to pesu-dev/skills ${NEW_SHA:0:7}"
+          BODY="Moves the agent skills submodule, \`${SUBMODULE}\`, to the last commit in pesu-dev/skills that changed \`common/\` or \`${PROJECT}/\`: [what changed](https://github.com/pesu-dev/skills/compare/${OLD_SHA}...${NEW_SHA}).
+
+          **This merges itself once CI passes**, because the change was reviewed in pesu-dev/skills. If CI fails, it stays open; re-running CI until it passes merges it. To hold it, convert it to a draft; once it is ready again, start the *Update agent skills* workflow by hand on \`dev\`.
+
+          The workflow opened this and updates it when either folder changes there again, replacing anything pushed to its branch. Any changes in \`.github/agents/\` were generated from the skills' roles by \`scripts/sync_agents.py\`."
+
+          # The address with the bot's user ID is the one GitHub links to its account
+          BOT_ID=$(gh api "users/${APP_SLUG}%5Bbot%5D" --jq .id)
+          git config user.name "${APP_SLUG}[bot]"
+          git config user.email "${BOT_ID}+${APP_SLUG}[bot]@users.noreply.github.com"
+          git commit --quiet -m "$TITLE"
+          git push --quiet --force origin "HEAD:refs/heads/${BRANCH}"
+
+          if [ -n "$NUMBER" ]; then
+            URL=$(gh api -X PATCH "${PULLS}/${NUMBER}" -f title="$TITLE" -f body="$BODY" --jq .html_url)
+            echo "::notice::Updated ${URL}"
+          else
+            URL=$(gh api -X POST "$PULLS" -f title="$TITLE" -f body="$BODY" -f base=dev -f head="$BRANCH" --jq .html_url)
+            echo "::notice::Opened ${URL}"
+          fi
+
+      # The app is on the bypass list of dev's rules, so GitHub merges this at once, without the approval. It would not
+      # wait for the required checks either, which is why the script looked at them. Only the commit it looked at is
+      # merged: GitHub refuses if the pull request has another one by now.
+      - name: Merge the pull request
+        if: steps.current.outputs.merge == 'true'
+        env:
+          GH_TOKEN: ${{ steps.app-token.outputs.token }}
+          NUMBER: ${{ steps.current.outputs.number }}
+          HEAD_SHA: ${{ steps.current.outputs.head_sha }}
+        run: |
+          set -euo pipefail
+          gh api -X PUT "repos/${GITHUB_REPOSITORY}/pulls/${NUMBER}/merge" -f merge_method=squash -f sha="$HEAD_SHA" --jq .message
+          echo "::notice::Merged pull request #${NUMBER}."

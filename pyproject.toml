@@ -184,7 +184,10 @@ convention = "google"
 line-length = 120
 target-version = "py312"
 exclude = [
-    "node_modules/"
+    "node_modules/",
+    # The pesu-dev/skills submodule and the links into it
+    ".agents/",
+    ".claude/",
 ]
 
 [tool.ruff.format]

@@ -1,0 +1,45 @@
+name: Copilot Setup Steps
+
+# The environment GitHub Copilot's cloud agent starts in. Copilot runs the job named
+# copilot-setup-steps before it begins work, and requires this file name. The triggers below only
+# validate the file in CI.
+on:
+  workflow_dispatch:
+  push:
+    branches: [ dev ]
+    paths: [ ".github/workflows/copilot-setup-steps.yml" ]
+  pull_request:
+    paths: [ ".github/workflows/copilot-setup-steps.yml" ]
+
+jobs:
+  copilot-setup-steps:
+    runs-on: ubuntu-latest
+
+    permissions:
+      contents: read
+
+    # No Qdrant, Hugging Face or Reddit credentials: the agent works with ENV=test.
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          # AGENTS.md, the skills and the roles are in the pesu-dev/skills submodule
+          submodules: true
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: services/api/frontend/package-lock.json
+
+      - name: Install Python dependencies
+        run: |
+          pipx install uv
+          uv sync --locked --extra api --extra db
+
+      - name: Install frontend dependencies
+        working-directory: services/api/frontend
+        run: npm ci

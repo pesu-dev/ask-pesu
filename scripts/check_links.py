@@ -28,9 +28,12 @@ INLINE_CODE = re.compile(r"`[^`]*`")
 
 
 def tracked_markdown() -> list[Path]:
-    """Every Markdown file git tracks."""
+    """Every Markdown file git tracks, except links.
+
+    AGENTS.md is a link into the pesu-dev/skills submodule, and points at nothing until that is checked out.
+    """
     output = subprocess.run(["git", "ls-files", "*.md"], cwd=ROOT, capture_output=True, text=True, check=True).stdout
-    return [ROOT / line for line in output.splitlines() if line]
+    return [ROOT / line for line in output.splitlines() if line and not (ROOT / line).is_symlink()]
 
 
 def prose_lines(path: Path) -> list[tuple[int, str]]:
