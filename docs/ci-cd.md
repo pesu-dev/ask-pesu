@@ -11,7 +11,7 @@
 | `docker.yaml` | After `pre-commit.yaml` succeeds on `dev`, or run by hand | Builds both images, starts each container and waits for `/health` |
 | `deploy-dev-api.yaml` | Push to `dev`, or run by hand | Deploys the api to `askpesu-dev` |
 | `deploy-prod.yaml` | Run by hand | Fast-forwards `main` to `dev`, then deploys the api to `askpesu` and the db to `askpesu-db` |
-| `update_skills.yaml` | A change to `ask-pesu/` in pesu-dev/skills; a check succeeding on its pull request; or run by hand | Opens or updates the pull request that moves the agent skills submodule, and merges it once the required checks pass |
+| `update_skills.yaml` | A change to `common/` or `ask-pesu/` in pesu-dev/skills; a check succeeding on its pull request; or run by hand | Opens or updates the pull request that moves the agent skills submodule, and merges it once the required checks pass |
 | `copilot-setup-steps.yml` | Used by Copilot's cloud agent. Also when the file changes | Prepares the environment that agent works in |
 
 - `dev` has a merge queue. It runs the required checks (`validate-pr-origin`, `pre-commit-checks`

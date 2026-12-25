@@ -248,10 +248,10 @@ git submodule update --init
 
 On Windows, turn on Developer Mode and run `git config --global core.symlinks true` before cloning.
 
-**Changing the material** happens in pesu-dev/skills. When a change to `ask-pesu/` is merged there,
-the [Update agent skills](../.github/workflows/update_skills.yaml) workflow opens a pull request
-here that moves the submodule, and merges it once the required checks pass. Nobody approves it again
-here.
+**Changing the material** happens in pesu-dev/skills. When a change to `common/` or `ask-pesu/` is
+merged there, the [Update agent skills](../.github/workflows/update_skills.yaml) workflow opens a
+pull request here that moves the submodule, and merges it once the required checks pass. Nobody
+approves it again here.
 
 - If a check fails, the pull request stays open. Re-running the check until it passes merges it.
 - To hold one, convert it to a draft. Start the workflow by hand once it is ready again.
@@ -264,7 +264,7 @@ gh workflow run update_skills.yaml --repo pesu-dev/ask-pesu --ref dev    # start
 
 Dependabot checks on weekdays too, and proposes the newest commit there, even one that only changes
 another project's folder. Its pull requests wait for a maintainer, and such a one can be left alone:
-the next change to `ask-pesu/` brings that commit along. If the workflow missed a change to
+the next update brings that commit along. If the workflow missed a change to `common/` or
 `ask-pesu/`, start it by hand.
 
 **GitHub Copilot** lists each role as a custom agent, from `.github/agents/`. The files are
