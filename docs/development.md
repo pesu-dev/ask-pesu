@@ -258,8 +258,8 @@ here.
 - To hold one, convert it to a draft. Start the workflow by hand once it is ready again. Closing it
   does not hold it: the daily check opens it again.
 - To undo one, revert the change in pesu-dev/skills. A revert here lasts a day at most.
-- Do not push to its branch, `chore/bump-agent-skills`. The next update or
-  daily check replaces what is there.
+- Do not push to its branch, `chore/bump-agent-skills`. The next update or daily check
+  replaces what is there.
 
 pesu-dev/skills also starts the workflow once a day, in case a run was missed or failed. It opens,
 updates or merges the pull request, whichever is due, and does nothing if none is. A change to
